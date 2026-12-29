@@ -1,12 +1,12 @@
 ---
 name: postman-api
-description: Arma requests Postman listas para probar a partir de controllers/endpoints HTTP del Work Item. Use when the user invokes /postman-api, after /work-apply on backend APIs, or when asked to create Postman collections from controllers.
+description: Arma un archivo Collection v2.1 (.postman_collection.json) de los endpoints HTTP del Work Item para Import → File en Postman Desktop. Use when the user invokes /postman-api, after /work-apply on backend APIs, or when asked to create Postman collections from controllers.
 disable-model-invocation: true
 ---
 
 # /postman-api `<id>`
 
-Arma (o actualiza) requests Postman **solo** de los endpoints HTTP que esta tarea tocó. Quedan listas para pegarle al backend local o al environment del team.
+Dejá listo **un solo archivo** Collection **v2.1** para que el developer lo importe **una vez** en Postman Desktop (workspace del team). Sin Postman REST API, sin `postman login`, sin push al cloud.
 
 ## Precondiciones
 
@@ -15,47 +15,139 @@ Arma (o actualiza) requests Postman **solo** de los endpoints HTTP que esta tare
 
 ## Pasos
 
-1. **Inventario.** Del diff de la tarea extraé cada acción HTTP: método, ruta completa, auth (anónimo vs Bearer), DTO de body, path/query params, códigos de respuesta que declare el código. Citá archivo/símbolo. Convención .NET: `[Route]`, `[HttpGet|Post|Put|Patch|Delete]`, `[AllowAnonymous]`, `[FromBody]`, `[FromQuery]`. Minimal APIs: `MapGet/MapPost/...`.
-2. **CLI Postman.** Si `postman` no está en PATH, instalalo (`npm i -g postman-cli` o skill **postman:cli-install**). En la raíz del repo: `postman status`; si falta `.postman/`, `postman init --json` (no pide login).
-3. **Colección.** Preferí CLI (`postman collection -h`, `postman request`) sobre YAML a mano. Destino: `postman/collections/wi-<id>-<slug>/` (una carpeta por recurso si hay varios controllers). Si ya existe el mismo método+ruta, actualizá; no dupliques.
-4. **Cada request**
-   - URL: `{{baseUrl}}` + ruta real del controller (`{{baseUrl}}/api/customers/{{id}}`).
-   - Header `Authorization: Bearer {{token}}` salvo que el endpoint sea anónimo.
-   - `Content-Type: application/json` si hay body.
-   - Body de ejemplo desde el DTO: nombres de campos reales, valores de muestra, **sin** secretos ni PII real.
-   - Path/query como variables (`{{id}}`), no hardcode de IDs de prod.
-   - Test mínimo `pm.test` del status que declare el controller (típico 200/201/204). No inventes aserciones de negocio.
-5. **Environment.** `postman/environments/local.environment.yaml` con `baseUrl` (host/puerto de `Properties/launchSettings.json` o el que ya use el team) y `token` vacío o `secret: true` **sin value**. El developer pega el token en la app Postman desde NWEB DEV, no en el chat ni en Git.
-6. **Validar archivos.** `postman collection lint <colección>`. Si el CLI no está, revisá el YAML contra **postman:collection-schema-v3**.
-7. **Informe.** Listá `METHOD path` creados/actualizados, cómo correr (`postman collection run <path>` o abrir la carpeta en Postman Desktop) y recordá: backend levantado, `{{token}}` en el environment, captura de evidencia (metodología 3.1).
-8. **Workspace del team.** Push / publicar a la colección compartida **solo** si el developer lo pide explícitamente y `postman` está logueado. No pises requests ajenas. Si no hay login, dejá los archivos locales e indicá importar esa colección al workspace del equipo (no *My Workspace*).
+1. **Inventario.** Del diff de la tarea extraé cada acción HTTP: método, ruta completa, auth (Bearer salvo `[AllowAnonymous]` / anónimo), DTO de body, path/query params, códigos de respuesta que declare el código. Citá archivo/símbolo (controller o `MapGet`/`MapPost`/…). Convención .NET: `[Route]`, `[HttpGet|Post|Put|Patch|Delete]`, `[AllowAnonymous]`, `[FromBody]`, `[FromQuery]`.
 
-## Request mínima (si escribís YAML)
+2. **Entregable obligatorio — JSON v2.1.** Generá **un** archivo importable por Postman Desktop (no una carpeta):
+   - Ruta: `postman/collections/wi-<id>-<slug>/wi-<id>.postman_collection.json` (nombre legible opcional: `Promotions-<id>.postman_collection.json`).
+   - Schema: `https://schema.getpostman.com/json/collection/v2.1.0/collection.json`.
+   - Estructura: `info` + `item[]` con subcarpetas lógicas (Consultas / Grabas, o por controller).
+   - Por request: método real (POST/GET/…), URL `{{baseUrl}}/...`, header `Authorization: Bearer {{token}}` salvo anónimo, `Content-Type: application/json` si hay body, body raw JSON con campos del DTO (sin secretos ni PII), test mínimo `pm.test("status 2xx", …)` con el status que declare el código (típico 200).
 
-```yaml
-$kind: http-request
-name: Get customer
-order: 1000
-method: GET
-url: "{{baseUrl}}/api/customers/{{id}}"
-headers:
-  - key: Authorization
-    value: "Bearer {{token}}"
-pathVariables:
-  - key: id
-    value: "{{id}}"
-scripts:
-  - type: afterResponse
-    language: text/javascript
-    code: |
-      pm.test("status 2xx", function () {
-        pm.response.to.have.status(200);
-      });
+3. **Generación.** Preferí el script reutilizable del kit cuando haya muchos endpoints: copiá/adaptá `templates/postman/build-collection-v21.mjs` (`source.corePath` en `.ai/kit-manifest.json`). Armá el JSON desde la lista de endpoints + archivos `bodies/*.json`. Con pocos endpoints podés escribir el JSON directo desde los DTO. Regeneralo si cambian rutas/DTO.
+   - Opcional: carpeta Collection v3 (`.request.yaml`) + CLI **solo** para `postman collection run` local.
+   - **Prohibido** indicarle al developer "importá la carpeta v3". Desktop no la reconoce (`Error while importing: format not recognized`).
+
+4. **Environment.** No commitees tokens. El developer usa el **environment compartido del team** (`baseUrl`, `token`). Token: lo pega en la app Postman (NWEB DEV), nunca en Git ni en el chat.
+   - Opcional local (gitignored): `postman/environments/local.environment.yaml` con `baseUrl` desde `Properties/launchSettings.json` y `token` vacío/secret **sin value**.
+
+5. **Validar.** El archivo tiene `info.schema` v2.1, `item[]` y un `request` por endpoint del inventario. No hace falta CLI ni API key.
+
+6. **Git.** Verificá (o agregá, **idempotente**) en el `.gitignore` del backend:
+
+   ```gitignore
+   # Postman local (importar *.postman_collection.json en Desktop; evidencia en workspace del team)
+   .postman/
+   postman/
+   ```
+
+   `setup`/`update` del kit también lo escribe. Si las líneas ya están, no dupliques. `postman/` y `.postman/` **no van al PR**; la evidencia vive en el workspace Postman del team después del import.
+
+7. **Informe.** Pegá el bloque fijo de abajo, con la ruta real del JSON. No pidas `postman login`, `postman init` ni `workspace push`.
+
+## Informe al developer (copiá este bloque)
+
 ```
+Colección lista para importar (una vez) en Postman Desktop.
+
+Archivo: <ruta absoluta o relativa del .postman_collection.json>
+Schema: Collection v2.1 (https://schema.getpostman.com/json/collection/v2.1.0/collection.json)
+
+Pasos:
+1. Backend local levantado (mismo host/puerto que {{baseUrl}}; mismo patrón que colecciones existentes, ej. Ingest).
+2. Postman Desktop → workspace del team (ej. "NWEB API Team's Workspace"), no My Workspace.
+3. Import → File → elegir el .postman_collection.json de arriba.
+4. Seleccionar el environment compartido del team (baseUrl, token). Token: pegalo en la app (NWEB DEV); nunca en Git ni en el chat.
+5. Send en 1 consulta + 1 graba. Capturá evidencia 3.1 (endpoint, status, payload).
+
+No importes carpetas v3 (.request.yaml / .postman/): Desktop da "format not recognized".
+postman/ no va al PR (gitignore).
+```
+
+## Ejemplo mínimo — ítem Collection v2.1
+
+```json
+{
+  "info": {
+    "name": "WI 3215 Customers",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Consultas",
+      "item": [
+        {
+          "name": "Get customer",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": "{{baseUrl}}/api/customers/{{id}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 2xx\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Grabas",
+      "item": [
+        {
+          "name": "Create customer",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Ada Lovelace\",\n  \"email\": \"ada@example.com\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/customers"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 2xx\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
+```
+
+## CLI Postman (opcional)
+
+- Instalar: `npm i -g postman-cli` **solo** si vas a correr `postman collection run` en local (carpeta v3).
+- **No** exijas `postman init`, `postman login` ni `workspace push` en el flujo estándar.
+- Fuera de alcance: Postman REST API, `POSTMAN_API_KEY`, `postman-publish`, push automático al workspace.
 
 ## No
 
-- No pongas tokens, connection strings ni PII en YAML/JSON/chat.
+- No pongas tokens, connection strings ni PII en JSON/YAML/chat.
 - No crees requests de endpoints que esta tarea no tocó.
-- No reemplaces colecciones enteras del team.
+- No reemplaces colecciones enteras del team ni pidas importar carpetas v3.
 - No marques el Work Item Done ni asumas que la request ya se ejecutó: armar ≠ probar.
+- No commitees `postman/` ni `.postman/`.

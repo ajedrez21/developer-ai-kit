@@ -23,7 +23,7 @@ El CLI busca `AZURE_DEVOPS_EXT_PAT` o `AZURE_DEVOPS_PAT` en este orden: variable
 
 ## 5. Postman (backend)
 
-`/postman-api 3215` arma requests de los endpoints que tocó la tarea (`postman/collections/wi-<id>-...`). El token no se escribe: va en `{{token}}` en la app. Push al workspace del team solo si lo pedís.
+`/postman-api 3215` genera un Collection **v2.1** (`postman/collections/wi-<id>-.../wi-<id>.postman_collection.json`). Importalo **una vez** en el workspace del team: **Import → File**. No importes carpetas v3. El token va en la app Postman (NWEB DEV), nunca en Git. `postman/` no va al PR.
 
 ## 6. Commit y PR
 

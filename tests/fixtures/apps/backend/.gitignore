@@ -6,3 +6,7 @@ dist/
 .ai/backups/
 .env
 *.log
+
+# Postman local (importar *.postman_collection.json en Desktop; evidencia en workspace del team)
+.postman/
+postman/

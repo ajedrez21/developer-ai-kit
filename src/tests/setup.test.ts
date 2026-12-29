@@ -15,7 +15,10 @@ test("setup dry-run, idempotente, update y uninstall conservan al usuario", () =
 
     const first = setup({ target: repo, role: "backend", hosts: ["claude", "cursor"], organization: "contoso" });
     assert.ok(existsSync(join(repo, ".ai", "kit-manifest.json")));
-    assert.match(readFileSync(join(repo, ".gitignore"), "utf8"), /\.security-compliance\//);
+    const gitignore = readFileSync(join(repo, ".gitignore"), "utf8");
+    assert.match(gitignore, /\.security-compliance\//);
+    assert.match(gitignore, /\.postman\//);
+    assert.match(gitignore, /^postman\//m);
     const claude = readFileSync(join(repo, "CLAUDE.md"), "utf8");
     assert.match(claude, /reglas del usuario/);
     assert.match(claude, /TEAM-AI-KIT:BEGIN/);
@@ -36,6 +39,10 @@ test("setup dry-run, idempotente, update y uninstall conservan al usuario", () =
     assert.match(prReady, /node ".*dist\/cli\.js"/);
     const postmanApi = readFileSync(join(repo, ".claude", "skills", "postman-api", "SKILL.md"), "utf8");
     assert.match(postmanApi, /\/postman-api/);
+    assert.match(postmanApi, /\.postman_collection\.json/);
+    assert.match(postmanApi, /v2\.1/);
+    assert.match(postmanApi, /Import → File/);
+    assert.match(postmanApi, /gitignore/);
     assert.equal(existsSync(join(repo, ".cursor", "skills", "postman-api", "SKILL.md")), true);
     const mcp = JSON.parse(readFileSync(join(repo, ".cursor", "mcp.json"), "utf8"));
     assert.ok(mcp.mcpServers.sonar);

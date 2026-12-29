@@ -216,7 +216,7 @@ node dist/cli.js doctor --target C:\Maxi\Sistemas\Repos\NWeb.Frontend</code></pr
         <li><code>/work-propose</code> — genera el plan OpenSpec.</li>
         <li><code>/work-apply</code> — implementa ese plan. Correrlo es la aprobación para codear.</li>
         <li><code>/verify-change</code> y <code>/security-review</code> — gates.</li>
-        <li><code>/postman-api</code> — backend: arma las requests de los controllers tocados, listas para probar.</li>
+        <li><code>/postman-api</code> — backend: genera Collection JSON v2.1 para Import → File en el workspace del team (una vez por WI).</li>
         <li><code>/commit-change</code> y <code>/pr-ready</code> — commit local y preparación del PR. No hay push automático.</li>
       </ol>
       <div class="note">
@@ -890,10 +890,11 @@ node dist/cli.js doctor --target C:\Maxi\Sistemas\Repos\NWeb.Frontend</code></pr
       <h3>Paso 4.1 — Postman (backend)</h3>
 <pre><code>/postman-api 6551</code></pre>
       <p>
-        Solo en backend, si la tarea tocó controllers o endpoints HTTP. Arma requests en
-        <code>postman/collections/</code> con <code>{{baseUrl}}</code> y <code>{{token}}</code>, listas para probar.
-        El token lo pegás vos en Postman (NWEB DEV). No se escribe en archivos. Publicar al workspace
-        del team solo si lo pedís.
+        Solo en backend, si la tarea tocó controllers o endpoints HTTP. Genera un Collection
+        <strong>v2.1</strong> (<code>*.postman_collection.json</code>). Importalo <strong>una vez</strong> en el
+        workspace del team: <strong>Import → File</strong>. No importes carpetas v3
+        (<code>.request.yaml</code>: Desktop da <em>format not recognized</em>).
+        El token lo pegás vos en Postman (NWEB DEV). <code>postman/</code> no va al PR.
       </p>
 
       <h3>Paso 5 — Commit y PR</h3>
@@ -962,8 +963,8 @@ node dist/cli.js doctor --target C:\Maxi\Sistemas\Repos\NWeb.Frontend</code></pr
           </tr>
           <tr>
             <td><code>/postman-api</code></td>
-            <td>Backend: requests Postman de los endpoints que tocó la tarea, con <code>{{baseUrl}}</code> y <code>{{token}}</code></td>
-            <td>No pega el token, no ejecuta la prueba, no pushea al workspace del team salvo que lo pidas</td>
+            <td>Backend: Collection JSON v2.1 de los endpoints que tocó la tarea, para <strong>Import → File</strong> en el workspace del team</td>
+            <td>No pega el token, no pide login CLI, no pushea al cloud, no importa carpetas v3</td>
           </tr>
         </tbody>
       </table>
@@ -1010,13 +1011,18 @@ node dist/cli.js doctor --target C:\Maxi\Sistemas\Repos\NWeb.Frontend</code></pr
           Pegalo en la variable de Postman <code>{{token}}</code> del environment del team. No lo commitees ni lo pegues en el chat del kit.
         </li>
         <li>Antes de mandar requests, revisá también base URL y el resto de variables del environment (dev / QA / local).</li>
-        <li>Cuando pruebes un endpoint de tu tarea, usá la request de la colección si existe. Si no existe, creala en el workspace del team, no en uno privado.</li>
+        <li>
+          Cuando <code>/postman-api</code> dejó un <code>*.postman_collection.json</code>:
+          <strong>Import → File</strong> en ese workspace (una vez por WI). No importes la carpeta v3.
+          Después Send contra el backend local, con el environment del team.
+        </li>
       </ol>
       <div class="note">
         <strong>Relación con el kit</strong>
         Postman de escritorio no lo instala el setup. Después de codear, <code>/postman-api &lt;id&gt;</code>
-        arma las requests de los controllers de la tarea en <code>postman/collections/</code>, listas para probar
-        (token en <code>{{token}}</code>, no en Git). Publicar al workspace del team solo si lo pedís.
+        genera un Collection v2.1 para <strong>Import → File</strong> en el workspace del team
+        (token en <code>{{token}}</code> de la app, no en Git). <code>postman/</code> no va al PR.
+        No hace falta <code>postman login</code> ni push al cloud.
       </div>
     </section>
 
