@@ -13,3 +13,4 @@ No cargues este documento en cada mensaje. Las reglas generales viven en `team-a
 3. SP: consumí el contrato confirmado (tipos, nullabilidad, result sets). No alteres la SP. Si falta contrato o disponibilidad de ambiente, bloqueá.
 4. Auth/authz, logging y errores: reutilizá middleware existente.
 5. Tests: el mismo runner y carpeta que el proyecto.
+6. Tras controllers/endpoints HTTP: `/postman-api <id>` arma las requests. El token queda en `{{token}}` del environment, nunca en Git ni en el chat.

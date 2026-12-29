@@ -21,7 +21,11 @@ El CLI busca `AZURE_DEVOPS_EXT_PAT` o `AZURE_DEVOPS_PAT` en este orden: variable
 `/verify-change 3215`  
 `/security-review 3215 --changes` (skill **security-compliance**, no modifica código)
 
-## 5. Commit y PR
+## 5. Postman (backend)
+
+`/postman-api 3215` arma requests de los endpoints que tocó la tarea (`postman/collections/wi-<id>-...`). El token no se escribe: va en `{{token}}` en la app. Push al workspace del team solo si lo pedís.
+
+## 6. Commit y PR
 
 `/commit-change 3215 --preview` luego `/commit-change 3215`. No hay push.  
 `/pr-ready 3215` exporta `work-result-<repo>.json`. El PR se crea solo si lo pedís.

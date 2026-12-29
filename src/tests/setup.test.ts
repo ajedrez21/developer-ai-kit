@@ -34,6 +34,9 @@ test("setup dry-run, idempotente, update y uninstall conservan al usuario", () =
     assert.doesNotMatch(propose, /Incorporá contexto TL/);
     const prReady = readFileSync(join(repo, ".claude", "skills", "pr-ready", "SKILL.md"), "utf8");
     assert.match(prReady, /node ".*dist\/cli\.js"/);
+    const postmanApi = readFileSync(join(repo, ".claude", "skills", "postman-api", "SKILL.md"), "utf8");
+    assert.match(postmanApi, /\/postman-api/);
+    assert.equal(existsSync(join(repo, ".cursor", "skills", "postman-api", "SKILL.md")), true);
     const mcp = JSON.parse(readFileSync(join(repo, ".cursor", "mcp.json"), "utf8"));
     assert.ok(mcp.mcpServers.sonar);
     assert.ok(mcp.mcpServers["ado-developer"]);

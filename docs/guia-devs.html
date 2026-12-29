@@ -216,6 +216,7 @@ node dist/cli.js doctor --target C:\Maxi\Sistemas\Repos\NWeb.Frontend</code></pr
         <li><code>/work-propose</code> — genera el plan OpenSpec.</li>
         <li><code>/work-apply</code> — implementa ese plan. Correrlo es la aprobación para codear.</li>
         <li><code>/verify-change</code> y <code>/security-review</code> — gates.</li>
+        <li><code>/postman-api</code> — backend: arma las requests de los controllers tocados, listas para probar.</li>
         <li><code>/commit-change</code> y <code>/pr-ready</code> — commit local y preparación del PR. No hay push automático.</li>
       </ol>
       <div class="note">
@@ -886,6 +887,15 @@ node dist/cli.js doctor --target C:\Maxi\Sistemas\Repos\NWeb.Frontend</code></pr
 /verify-change 6551
 /security-review 6551 --changes</code></pre>
 
+      <h3>Paso 4.1 — Postman (backend)</h3>
+<pre><code>/postman-api 6551</code></pre>
+      <p>
+        Solo en backend, si la tarea tocó controllers o endpoints HTTP. Arma requests en
+        <code>postman/collections/</code> con <code>{{baseUrl}}</code> y <code>{{token}}</code>, listas para probar.
+        El token lo pegás vos en Postman (NWEB DEV). No se escribe en archivos. Publicar al workspace
+        del team solo si lo pedís.
+      </p>
+
       <h3>Paso 5 — Commit y PR</h3>
 <pre><code>/commit-change 6551 --preview
 /commit-change 6551
@@ -898,6 +908,7 @@ node dist/cli.js doctor --target C:\Maxi\Sistemas\Repos\NWeb.Frontend</code></pr
         <strong>Resumen para copiar en el chat</strong>
         <code>/work-item ID</code> → <code>/work-propose ID</code> → <code>/work-apply ID</code> →
         <code>/verify-change ID</code> → <code>/security-review ID --changes</code> →
+        <code>/postman-api ID</code> (backend) →
         <code>/commit-change ID --preview</code> → <code>/commit-change ID</code> → <code>/pr-ready ID</code>
       </div>
     </section>
@@ -949,6 +960,11 @@ node dist/cli.js doctor --target C:\Maxi\Sistemas\Repos\NWeb.Frontend</code></pr
             <td>Evalúa READY y exporta <code>work-result</code></td>
             <td>No crea el PR ni marca el WI como Done</td>
           </tr>
+          <tr>
+            <td><code>/postman-api</code></td>
+            <td>Backend: requests Postman de los endpoints que tocó la tarea, con <code>{{baseUrl}}</code> y <code>{{token}}</code></td>
+            <td>No pega el token, no ejecuta la prueba, no pushea al workspace del team salvo que lo pidas</td>
+          </tr>
         </tbody>
       </table>
       <p>
@@ -998,8 +1014,9 @@ node dist/cli.js doctor --target C:\Maxi\Sistemas\Repos\NWeb.Frontend</code></pr
       </ol>
       <div class="note">
         <strong>Relación con el kit</strong>
-        Postman no lo instala el setup. Es la herramienta para ejercitar las APIs del backend mientras desarrollás.
-        El kit no publica requests ni cambia el Work Item desde Postman.
+        Postman de escritorio no lo instala el setup. Después de codear, <code>/postman-api &lt;id&gt;</code>
+        arma las requests de los controllers de la tarea en <code>postman/collections/</code>, listas para probar
+        (token en <code>{{token}}</code>, no en Git). Publicar al workspace del team solo si lo pedís.
       </div>
     </section>
 

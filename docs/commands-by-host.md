@@ -15,6 +15,7 @@ Fuente: OpenSpec `docs/supported-tools.md` (abril 2026+), Cursor Skills, Claude 
 | Fix | `/security-fix` | `/security-fix` |
 | Commit | `/commit-change` | `/commit-change` |
 | PR | `/pr-ready` | `/pr-ready` |
+| Postman (backend) | `/postman-api` | `/postman-api` |
 
 Doctor escribe `.ai/openspec-commands.json` con los nombres reales detectados. No usar `/ospx-*`.
 

@@ -214,6 +214,7 @@
         <li><code>/work-propose &lt;id&gt;</code> — plan OpenSpec.</li>
         <li><code>/work-apply &lt;id&gt;</code> — implementación. Correrlo es la aprobación para codear.</li>
         <li><code>/verify-change &lt;id&gt;</code> y <code>/security-review &lt;id&gt; --changes</code>.</li>
+        <li>Backend: <code>/postman-api &lt;id&gt;</code> — requests armadas desde los controllers, listas para probar.</li>
         <li><code>/commit-change &lt;id&gt;</code> y <code>/pr-ready &lt;id&gt;</code> — commit local; el PR se crea si lo pedís.</li>
         <li>Evidencia (Postman o Jam) y cierre de la tarea, según las secciones 3 y 4.</li>
       </ol>
@@ -258,8 +259,9 @@
         </li>
         <li>
           <strong>Registrar el endpoint.</strong>
-          Si es una API nueva, agregala a la colección con un ejemplo de datos.
-          Si es una API que ya existía, actualizá request, body y ejemplos.
+          En el chat del kit: <code>/postman-api &lt;id&gt;</code>. Arma o actualiza las requests de los controllers
+          de esta tarea (método, ruta, body de ejemplo, <code>{{token}}</code>).
+          Si preferís a mano: API nueva → agregala a la colección con un ejemplo; API existente → actualizá request, body y ejemplos.
         </li>
         <li>
           <strong>Validar.</strong> Ejecutá las pruebas que correspondan. En las operaciones exitosas
