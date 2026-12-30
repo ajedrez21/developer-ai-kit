@@ -21,6 +21,6 @@ disable-model-invocation: true
 4. Correcciones chicas: aplicalas y registralas. Si el resultado no cierra, el developer itera el código y después actualiza el plan con `/work-propose`.
 5. Al modificar código, invalidá verify/security previos (`.ai/tmp/gates-invalidated.json`).
 6. Si el working tree ajeno impide verificación fiable, diagnosticá y proponé worktree aislado; no lo uses sin autorización.
-7. Si el cambio expone o modifica HTTP (controllers / Minimal APIs), avisá que la evidencia backend se arma con `/postman-api <id>` (JSON v2.1 → Import → File en el workspace del team; el token no va en archivos).
+7. Si el cambio expone o modifica HTTP (controllers / Minimal APIs), avisá que la evidencia backend se arma con `/postman-api <id>` (v3 lint + JSON v2.1 `{Modulo}-{id}` → Import → File en el workspace del team; el token no va en archivos).
 
 No hay scheduler multi-repo. Cada repo tiene su changeId/branch/headSha.

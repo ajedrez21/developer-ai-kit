@@ -216,7 +216,7 @@ node dist/cli.js doctor --target C:\Maxi\Sistemas\Repos\NWeb.Frontend</code></pr
         <li><code>/work-propose</code> — genera el plan OpenSpec.</li>
         <li><code>/work-apply</code> — implementa ese plan. Correrlo es la aprobación para codear.</li>
         <li><code>/verify-change</code> y <code>/security-review</code> — gates.</li>
-        <li><code>/postman-api</code> — backend: genera Collection JSON v2.1 para Import → File en el workspace del team (una vez por WI).</li>
+        <li><code>/postman-api</code> — backend: v3 lint + JSON v2.1 <code>{Modulo}-{id}.postman_collection.json</code> para Import → File en el workspace del team (una vez por WI).</li>
         <li><code>/commit-change</code> y <code>/pr-ready</code> — commit local y preparación del PR. No hay push automático.</li>
       </ol>
       <div class="note">
@@ -890,11 +890,13 @@ node dist/cli.js doctor --target C:\Maxi\Sistemas\Repos\NWeb.Frontend</code></pr
       <h3>Paso 4.1 — Postman (backend)</h3>
 <pre><code>/postman-api 6551</code></pre>
       <p>
-        Solo en backend, si la tarea tocó controllers o endpoints HTTP. Genera un Collection
-        <strong>v2.1</strong> (<code>*.postman_collection.json</code>). Importalo <strong>una vez</strong> en el
+        Solo en backend, si la tarea tocó controllers o endpoints HTTP. Deja la carpeta v3
+        (lint 0 errors) <strong>y</strong> un Collection <strong>v2.1</strong>
+        (<code>{NombreModulo}-{id}.postman_collection.json</code>, paridad WI 6900).
+        Importá <strong>solo el JSON</strong> <strong>una vez</strong> en el
         workspace del team: <strong>Import → File</strong>. No importes carpetas v3
         (<code>.request.yaml</code>: Desktop da <em>format not recognized</em>).
-        El token lo pegás vos en Postman (NWEB DEV). <code>postman/</code> no va al PR.
+        El token lo pegás vos en Postman (NWEB DEV).
       </p>
 
       <h3>Paso 5 — Commit y PR</h3>
@@ -963,7 +965,7 @@ node dist/cli.js doctor --target C:\Maxi\Sistemas\Repos\NWeb.Frontend</code></pr
           </tr>
           <tr>
             <td><code>/postman-api</code></td>
-            <td>Backend: Collection JSON v2.1 de los endpoints que tocó la tarea, para <strong>Import → File</strong> en el workspace del team</td>
+            <td>Backend: v3 lint + JSON v2.1 <code>{Modulo}-{id}</code> de los endpoints que tocó la tarea, para <strong>Import → File</strong> en el workspace del team</td>
             <td>No pega el token, no pide login CLI, no pushea al cloud, no importa carpetas v3</td>
           </tr>
         </tbody>
@@ -1020,8 +1022,9 @@ node dist/cli.js doctor --target C:\Maxi\Sistemas\Repos\NWeb.Frontend</code></pr
       <div class="note">
         <strong>Relación con el kit</strong>
         Postman de escritorio no lo instala el setup. Después de codear, <code>/postman-api &lt;id&gt;</code>
-        genera un Collection v2.1 para <strong>Import → File</strong> en el workspace del team
-        (token en <code>{{token}}</code> de la app, no en Git). <code>postman/</code> no va al PR.
+        deja v3 (lint) y un Collection v2.1 <code>{Modulo}-{id}.postman_collection.json</code> para
+        <strong>Import → File</strong> en el workspace del team
+        (token en <code>{{token}}</code> de la app, no en Git).
         No hace falta <code>postman login</code> ni push al cloud.
       </div>
     </section>

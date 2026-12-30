@@ -214,7 +214,7 @@
         <li><code>/work-propose &lt;id&gt;</code> — plan OpenSpec.</li>
         <li><code>/work-apply &lt;id&gt;</code> — implementación. Correrlo es la aprobación para codear.</li>
         <li><code>/verify-change &lt;id&gt;</code> y <code>/security-review &lt;id&gt; --changes</code>.</li>
-        <li>Backend: <code>/postman-api &lt;id&gt;</code> — JSON v2.1; Import → File en el workspace del team (una vez por WI).</li>
+        <li>Backend: <code>/postman-api &lt;id&gt;</code> — v3 lint + JSON v2.1 <code>{Modulo}-{id}</code>; Import → File en el workspace del team (una vez por WI).</li>
         <li><code>/commit-change &lt;id&gt;</code> y <code>/pr-ready &lt;id&gt;</code> — commit local; el PR se crea si lo pedís.</li>
         <li>Evidencia (Postman o Jam) y cierre de la tarea, según las secciones 3 y 4.</li>
       </ol>
@@ -259,10 +259,11 @@
         </li>
         <li>
           <strong>Importar la colección (una vez por WI).</strong>
-          En el chat del kit: <code>/postman-api &lt;id&gt;</code> genera un
-          <code>*.postman_collection.json</code> (Collection v2.1). En Postman Desktop, workspace del team:
+          En el chat del kit: <code>/postman-api &lt;id&gt;</code> deja v3 (lint 0 errors) y un
+          <code>{NombreModulo}-{id}.postman_collection.json</code> (Collection v2.1, paridad WI 6900).
+          En Postman Desktop, workspace del team:
           <strong>Import → File</strong> y elegí ese JSON. No importes carpetas v3
-          (<code>.request.yaml</code>). <code>postman/</code> no va al PR.
+          (<code>.request.yaml</code>).
         </li>
         <li>
           <strong>Validar.</strong> Seleccioná el environment del team (<code>baseUrl</code>, <code>token</code>).

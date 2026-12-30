@@ -2,12 +2,13 @@
 /**
  * Arma un Collection Postman v2.1 importable en Desktop (Import → File).
  *
- * Copiá/adaptá esta plantilla del kit cuando /postman-api tenga muchos endpoints.
- * No commitees la salida (postman/ está en .gitignore).
+ * Copiá/adaptá esta plantilla del kit (o el export-v21.mjs del WI comparable) cuando
+ * /postman-api tenga muchos endpoints. Salida: {NombreModulo}-{id}.postman_collection.json
+ * en la misma carpeta que la colección v3 (paridad wi-6900).
  *
  * Uso:
  *   node build-collection-v21.mjs --spec wi-3215.spec.json
- *   node build-collection-v21.mjs --id 3215 --name "WI 3215 Customers" --consultas consultas.json --grabas grabas.json
+ *   node build-collection-v21.mjs --id 3215 --module Promotions --name "Promotions #3215" --consultas consultas.json --grabas grabas.json
  *
  * Spec / ítem: { name, route, method?, bodyFile?, status?, anonymous? }
  * bodyFile es relativo al spec o a --bodiesDir.
@@ -24,11 +25,12 @@ function printHelp() {
 
 Uso:
   node build-collection-v21.mjs --spec <archivo.json>
-  node build-collection-v21.mjs --id <wi> --name <nombre> [--outDir dir] [--consultas json] [--grabas json] [--bodiesDir dir]
+  node build-collection-v21.mjs --id <wi> --name <nombre> [--module Promotions] [--outDir dir] [--consultas json] [--grabas json] [--bodiesDir dir]
 
 Spec:
-  { "id", "name", "outDir?", "consultas": [...], "grabas": [...] }
+  { "id", "name", "module?", "outDir?", "consultas": [...], "grabas": [...] }
   Ítem: { "name", "route", "method?", "bodyFile?", "status?", "anonymous?" }
+  Salida por defecto: {module}-{id}.postman_collection.json (si no hay module: wi-{id}.postman_collection.json)
 `);
 }
 
@@ -178,8 +180,14 @@ function buildCollection(spec, options) {
   };
 }
 
+function moduleFileName(moduleName, id) {
+  const safe = String(moduleName || "").replace(/[^\w.-]+/g, "");
+  if (safe) return `${safe}-${id}.postman_collection.json`;
+  return `wi-${id}.postman_collection.json`;
+}
+
 function resolveOutFile(spec, options, id) {
-  const fileName = `wi-${id}.postman_collection.json`;
+  const fileName = moduleFileName(spec.module ?? options.module, id);
   if (options.out) return resolve(options.cwd, options.out);
   const outDir = spec.outDir || options.outDir || join("postman", "collections", `wi-${id}`);
   return resolve(options.cwd, outDir, fileName);
@@ -203,13 +211,18 @@ function main(argv) {
   const collection = buildCollection(spec, {
     id: flags.id,
     name: flags.name,
+    module: flags.module,
     consultas: flags.consultas,
     grabas: flags.grabas,
     specDir,
     bodiesDir,
   });
   const id = String(spec.id ?? flags.id);
-  const outFile = resolveOutFile(spec, { cwd, out: flags.out, outDir: flags.outDir }, id);
+  const outFile = resolveOutFile(
+    spec,
+    { cwd, out: flags.out, outDir: flags.outDir, module: flags.module },
+    id,
+  );
   mkdirSync(dirname(outFile), { recursive: true });
   writeFileSync(outFile, `${JSON.stringify(collection, null, 2)}\n`, "utf8");
   process.stdout.write(`${outFile}\n`);
@@ -225,4 +238,4 @@ if (isMain) {
   }
 }
 
-export { SCHEMA, buildCollection, toUrl };
+export { SCHEMA, buildCollection, moduleFileName, toUrl };

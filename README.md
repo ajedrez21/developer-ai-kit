@@ -46,7 +46,7 @@ En el chat del host (comandos lógicos del kit):
 /security-review 3215 --changes
 /security-fix 3215          (si hay findings autorizados)
 /verify-change 3215 + /security-review 3215
-/postman-api 3215           (backend: JSON v2.1 → Import → File en workspace del team)
+/postman-api 3215           (backend: v3 lint + JSON v2.1 {Modulo}-{id} → Import → File)
 /commit-change 3215 --preview
 /commit-change 3215
 /pr-ready 3215

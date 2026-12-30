@@ -43,6 +43,12 @@ test("setup dry-run, idempotente, update y uninstall conservan al usuario", () =
     assert.match(postmanApi, /v2\.1/);
     assert.match(postmanApi, /Import → File/);
     assert.match(postmanApi, /gitignore/);
+    assert.match(postmanApi, /collection lint/);
+    assert.match(postmanApi, /\{NombreModulo\}-\{id\}/);
+    assert.match(postmanApi, /wi-6900-be-implement-existing-contract-api-promotions/);
+    assert.match(postmanApi, /export-v21/);
+    assert.match(postmanApi, /Consultas/);
+    assert.match(postmanApi, /0 errors/);
     assert.equal(existsSync(join(repo, ".cursor", "skills", "postman-api", "SKILL.md")), true);
     const mcp = JSON.parse(readFileSync(join(repo, ".cursor", "mcp.json"), "utf8"));
     assert.ok(mcp.mcpServers.sonar);
